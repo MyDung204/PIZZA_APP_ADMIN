@@ -18,10 +18,23 @@ GoRouter router (AuthenticationBloc authBloc) {
     navigatorKey: _navKey,
     initialLocation: '/',
     redirect: (context, state) {
-      if(authBloc.state.status == AuthenticationStatus.unknown){
-        return '/';
+      final authStatus = authBloc.state.status;
+      final isGoingToLogin = state.matchedLocation == '/login';
+      final isGoingToSplash = state.matchedLocation == '/';
+
+      if (authStatus == AuthenticationStatus.unknown) return null;
+
+      // CHỈ redirect khi location thực sự khác với đích đến mong muốn
+      if (authStatus == AuthenticationStatus.unauthenticated && !isGoingToLogin) {
+        return '/login';
       }
-    },
+
+      if (authStatus == AuthenticationStatus.authenticated && (isGoingToLogin || isGoingToSplash)) {
+        return '/home';
+      }
+
+      return null;
+      },
     routes: [
       ShellRoute(
         navigatorKey: _shellNavigationKey,
