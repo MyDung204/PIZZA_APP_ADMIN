@@ -21,6 +21,9 @@ class SignInBloc extends Bloc<SignInEvent, SignInState> {
       }
     });
 
-    on<SignOutProcess>((event, emit) async => await _userRepository.logOut());
+    on<SignOutProcess>((event, emit) async {
+      await _userRepository.logOut();
+      emit(SignOutSuccess());
+    });
   }
 }
